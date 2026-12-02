@@ -67,6 +67,7 @@ function makeMove(index, player) {
   if (!boardState.includes('')) {
     statusText.textContent = "It's a Draw!";
     gameActive = false;
+    startEffect('draw');
     return;
   }
 
@@ -117,12 +118,16 @@ function checkWin(player) {
   });
 }
 
-// --- Particle Effects (Rainbow Confetti & Rain) ---
+// --- Particle Effects (Confetti, Rain, and Floating "DRAW" Text) ---
 
 function startEffect(type) {
   stopEffect();
   const rainbowColors = ['#ff0000', '#ff7f00', '#ffff00', '#00ff00', '#0000ff', '#4b0082', '#9400d3'];
-  const count = type === 'confetti' ? 160 : 180;
+  const drawColors = ['#6c5ce7', '#00b894', '#fdcb6e', '#e17055', '#0984e3'];
+  
+  let count = 160;
+  if (type === 'rain') count = 180;
+  if (type === 'draw') count = 35; // Fewer particles so the words stay readable
 
   for (let i = 0; i < count; i++) {
     if (type === 'confetti') {
@@ -138,14 +143,25 @@ function startEffect(type) {
         angle: Math.random() * 360,
         spin: Math.random() * 6 - 3
       });
-    } else {
+    } else if (type === 'rain') {
       particles.push({
         type: 'rain',
         x: Math.random() * canvas.width,
         y: Math.random() * canvas.height - canvas.height,
         length: Math.random() * 18 + 12,
         speedY: Math.random() * 8 + 10,
-        speedX: -1.5 // Slight wind slant
+        speedX: -1.5
+      });
+    } else if (type === 'draw') {
+      particles.push({
+        type: 'draw',
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        size: Math.floor(Math.random() * 22) + 18, // Font size 18px to 40px
+        color: drawColors[Math.floor(Math.random() * drawColors.length)],
+        speedY: -(Math.random() * 1.2 + 0.5), // Floats gently upward
+        speedX: Math.random() * 1.4 - 0.7,
+        angle: (Math.random() * 30 - 15) * (Math.PI / 180) // Slight playful tilt
       });
     }
   }
@@ -162,7 +178,6 @@ function animateParticles() {
       p.x += p.speedX + Math.sin(p.angle * (Math.PI / 180)) * 0.5;
       p.angle += p.spin;
 
-      // Wrap back to top when falling off bottom
       if (p.y > canvas.height) {
         p.y = -10;
         p.x = Math.random() * canvas.width;
@@ -174,7 +189,7 @@ function animateParticles() {
       ctx.fillStyle = p.color;
       ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
       ctx.restore();
-    } else {
+    } else if (p.type === 'rain') {
       p.y += p.speedY;
       p.x += p.speedX;
 
@@ -189,6 +204,24 @@ function animateParticles() {
       ctx.moveTo(p.x, p.y);
       ctx.lineTo(p.x + p.speedX * 1.5, p.y + p.length);
       ctx.stroke();
+    } else if (p.type === 'draw') {
+      p.y += p.speedY;
+      p.x += p.speedX;
+
+      // Wrap from top back to bottom when drifting off screen
+      if (p.y < -40) {
+        p.y = canvas.height + 30;
+        p.x = Math.random() * canvas.width;
+      }
+
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.angle);
+      ctx.font = `bold ${p.size}px system-ui, sans-serif`;
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = 0.8;
+      ctx.fillText('DRAW', 0, 0);
+      ctx.restore();
     }
   });
 
