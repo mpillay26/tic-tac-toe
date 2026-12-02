@@ -1,0 +1,82 @@
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+  background-color: #f4f4f9;
+}
+
+.game-container {
+  text-align: center;
+}
+
+#status {
+  font-size: 1.5rem;
+  font-weight: bold;
+  margin-bottom: 20px;
+  color: #333;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 100px);
+  grid-template-rows: repeat(3, 100px);
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.cell {
+  background-color: #ffffff;
+  border: 2px solid #ccc;
+  border-radius: 8px;
+  font-size: 3.5rem;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: background-color 0.2s;
+}
+
+.cell:hover:not(:disabled) {
+  background-color: #eaeaf2;
+}
+
+/* Custom colors for the symbols */
+.star {
+  color: #f5b041; /* Gold */
+}
+
+.heart {
+  color: #e74c3c; /* Red */
+}
+
+#reset-btn {
+  padding: 10px 20px;
+  font-size: 1rem;
+  border: none;
+  border-radius: 5px;
+  background-color: #333;
+  color: white;
+  cursor: pointer;
+}
+
+#reset-btn:hover {
+  background-color: #555;
+}
+#effect-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 999;
+}
+
+/* Optional subtle gloomy background tint when you lose */
+body.rain-mode {
+  background-color: #cfd8dc;
+  transition: background-color 0.8s ease;
+}
